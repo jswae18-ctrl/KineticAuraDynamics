@@ -66,4 +66,5 @@ Desktop.ini
 /AuraDynamicsEngine/app.py
 /AuraDynamicsEngine/CheatEngine.lua
 /AuraDynamicsEngine/Dockerfile
-/AuraDynamicsEngine/GetterAuthority.txt
+/AuraDynamicsEngine/GetterAuthority.txt.ollamaassist/
+.ollamassit/
