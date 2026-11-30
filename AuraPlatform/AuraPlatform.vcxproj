@@ -311,6 +311,7 @@
       <AdditionalIncludeDirectories>$(ProjectDir)..\AuraDynamicsEngine\ThirdParty\DirectXTK-main\Inc</AdditionalIncludeDirectories>
       <LinkCompiled>true</LinkCompiled>
     </ClCompile>
+    <ClCompile Include="Commands\Execution\AuraCommandHandler.cpp" />
     <ClCompile Include="Core\Error\AuraErrors.cpp">
       <RuntimeLibrary>MultiThreadedDebugDll</RuntimeLibrary>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -478,6 +479,7 @@
     <ClInclude Include="Commands\AuraCommandDefinition.h" />
     <ClInclude Include="Commands\AuraCommandDispatcher.h" />
     <ClInclude Include="Commands\AuraCommandRegistry.h" />
+    <ClInclude Include="Commands\Execution\AuraCommandHandler.h" />
     <ClInclude Include="Core\Error\AuraErrors.h" />
     <ClInclude Include="Core\Result\AuraResults.h" />
     <ClInclude Include="Diagnostics\AuraDiagnostics.h" />

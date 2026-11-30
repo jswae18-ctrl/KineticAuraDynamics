@@ -2,6 +2,9 @@
 #include <windowsx.h>
 #include <stdexcept>
 
+#include <gdiplus.h>
+#pragma comment(lib, "gdiplus.lib")
+
 namespace
 {
     constexpr const wchar_t* PrimaryWindowClassName = L"AuraDynamicsPrimaryTrackerEngine";
@@ -27,6 +30,7 @@ MainWindow::MainWindow(int requestedWidth, int requestedHeight, const wchar_t* n
     // =========================================================================================
     
     // Describes the native window type before creating an individual HWND.
+    
     WNDCLASSEXW windowClass = {};
 
     windowClass.cbSize = sizeof(windowClass);
@@ -34,6 +38,22 @@ MainWindow::MainWindow(int requestedWidth, int requestedHeight, const wchar_t* n
     windowClass.lpfnWndProc = HandleMsgSetup;
     windowClass.hInstance = GetModuleHandleW(nullptr);
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    windowClass.hIcon = static_cast<HICON>(LoadImageW(
+        windowClass.hInstance,
+        L"MAINICON",
+        IMAGE_ICON,
+        GetSystemMetrics(SM_CXICON),
+        GetSystemMetrics(SM_CYICON),
+        LR_DEFAULTCOLOR
+    ));
+    windowClass.hIconSm = static_cast<HICON>(LoadImageW(
+        windowClass.hInstance,
+        L"MAINICON",
+        IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON),
+        GetSystemMetrics(SM_CYSMICON),
+        LR_DEFAULTCOLOR
+    ));
     windowClass.lpszClassName = PrimaryWindowClassName;
 
     if (!RegisterClassExW(&windowClass))
@@ -88,6 +108,59 @@ MainWindow::MainWindow(int requestedWidth, int requestedHeight, const wchar_t* n
         windowClass.hInstance,
         this
     );
+    
+    Gdiplus::GdiplusStartupInput gdiplusStartupInput;
+    ULONG_PTR gdiplusToken = 0;
+    
+    Gdiplus::GdiplusStartup(&gdiplusToken, &gdiplusStartupInput, nullptr);
+
+    {
+        Gdiplus::Bitmap source(L"Resources\\ADlogo.png");
+        if (source.GetLastStatus() == Gdiplus::Ok)
+        {
+            // Crop a tight square around the center BS emblem (adjust 0.65f if needed)
+            const int srcW = static_cast<int>(source.GetWidth());
+            const int srcH = static_cast<int>(source.GetHeight());
+            const int cropSize = static_cast<int>((srcW < srcH ? srcW : srcH) * 0.65f);
+            const int cropX = (srcW - cropSize) / 2;
+            const int cropY = (srcH - cropSize) / 2;
+
+            auto createSharpIcon = [&](int targetSize) -> HICON
+            {
+                Gdiplus::Bitmap scaled(targetSize, targetSize, PixelFormat32bppARGB);
+                Gdiplus::Graphics gfx(&scaled);
+                gfx.SetInterpolationMode(Gdiplus::InterpolationModeHighQualityBicubic);
+                gfx.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHighQuality);
+                gfx.SetSmoothingMode(Gdiplus::SmoothingModeHighQuality);
+
+                gfx.DrawImage(
+                    &source,
+                    Gdiplus::Rect(0, 0, targetSize, targetSize),
+                    cropX,
+                    cropY,
+                    cropSize,
+                    cropSize,
+                    Gdiplus::UnitPixel
+                );
+
+                HICON hIcon = nullptr;
+                scaled.GetHICON(&hIcon);
+                return hIcon;
+            };
+
+            if (HICON hSmall = createSharpIcon(32))
+            {
+                SendMessageW(windowHandle, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hSmall));
+            }
+
+            if (HICON hBig = createSharpIcon(64))
+            {
+                SendMessageW(windowHandle, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hBig));
+            }
+        }
+    }
+
+    Gdiplus::GdiplusShutdown(gdiplusToken);
 
     if (!windowHandle)
     {
