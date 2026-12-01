@@ -41,6 +41,9 @@
     <ClCompile Include="AuraCommandRegistryTests.cpp" />
     <ClCompile Include="AuraDiagnostics.cpp" />
     <ClCompile Include="AuraExecutorTests.cpp" />
+    <ClCompile Include="PanelDEFvalidatorTest.cpp" />
+    <ClCompile Include="..\AuraDynamicsEngine\UI\Panels\PanelSystem\PanelDefinitionValidator.cpp" />
+
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

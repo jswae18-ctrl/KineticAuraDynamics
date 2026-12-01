@@ -2,6 +2,7 @@
 
 #include "../AuraPlatform/Diagnostics/AuraDiagnostics.h"
 #include "../AuraPlatform/Diagnostics/Sinks/AuraFileDiagnosticSink.h"
+#include "../AuraPlatform/Diagnostics/AuraMetrics.h"
 
 #include <filesystem>
 #include <fstream>
@@ -96,4 +97,34 @@ TEST(AuraDiagnosticsTests, DiagnosticsRoutesEventToFileSink)
     logFile.close();
 
     std::filesystem::remove(logPath);
+}
+
+// TEST 51: Metrics
+TEST(AuraDiagnosticsTests, TracksCountersAndGaugesByAuraID)
+{
+    AuraMetrics metrics;
+    const AuraID commandsExecutedID("Metrics.CommandsExecuted");
+    const AuraID frameTimeGaugeID("Metrics.FrameTimeMs");
+
+    // Rejects empty metric identities
+    EXPECT_FALSE(metrics.IncrementCounter(AuraID{}).Succeeded());
+    EXPECT_FALSE(metrics.SetGauge(AuraID{}, 16.6).Succeeded());
+
+    // Tracks cumulative counters
+    EXPECT_EQ(metrics.GetCounter(commandsExecutedID), 0u);
+    ASSERT_TRUE(metrics.IncrementCounter(commandsExecutedID).Succeeded());
+    ASSERT_TRUE(metrics.IncrementCounter(commandsExecutedID, 4).Succeeded());
+    EXPECT_EQ(metrics.GetCounter(commandsExecutedID), 5u);
+
+    // Tracks latest gauge readings
+    EXPECT_FALSE(metrics.GetGauge(frameTimeGaugeID).has_value());
+    ASSERT_TRUE(metrics.SetGauge(frameTimeGaugeID, 8.25).Succeeded());
+    ASSERT_TRUE(metrics.SetGauge(frameTimeGaugeID, 12.50).Succeeded());
+    ASSERT_TRUE(metrics.GetGauge(frameTimeGaugeID).has_value());
+    EXPECT_DOUBLE_EQ(*metrics.GetGauge(frameTimeGaugeID), 12.50);
+
+    // Reset clears recorded measurements
+    metrics.Reset();
+    EXPECT_EQ(metrics.GetCounter(commandsExecutedID), 0u);
+    EXPECT_FALSE(metrics.GetGauge(frameTimeGaugeID).has_value());
 }

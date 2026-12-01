@@ -264,6 +264,7 @@
     <ClCompile Include="UI\Panels\CameraSpeedPanel.cpp" />
     <ClCompile Include="UI\Panels\CPUMetrics\LiveMetrics.cpp" />
     <ClCompile Include="UI\Panels\CPUMetrics\SystemStatus.cpp" />
+    <ClCompile Include="UI\Panels\PanelSystem\PanelDefinitionValidator.cpp" />
     <ClCompile Include="UI\Rendering\HudImagePipeline.cpp" />
     <ClCompile Include="UI\Rendering\HudImageRenderer.cpp" />
     <ClCompile Include="UI\Textures\TextureCache.cpp" />
@@ -312,6 +313,7 @@
     <ClInclude Include="UI\Panels\CPUMetrics\LiveMetrics.h" />
     <ClInclude Include="UI\Panels\CPUMetrics\SystemStatus.h" />
     <ClInclude Include="UI\Panels\PanelSystem\PanelDefinitions.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\PanelDefinitionValidator.h" />
     <ClInclude Include="UI\Panels\PanelSystem\UIActionDefinitions.h" />
     <ClInclude Include="UI\Panels\PanelSystem\UIBindingDefinitions.h" />
     <ClInclude Include="UI\Panels\PanelSystem\UIElementDefinitions.h" />
@@ -351,9 +353,6 @@
       <Project>{e0b52ae7-e160-4d32-bf3f-910b785e5a8e}</Project>
       <Name>DirectXTK_Desktop_2022</Name>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Commands\" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

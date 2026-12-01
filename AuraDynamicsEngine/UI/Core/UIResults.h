@@ -1,5 +1,4 @@
 #pragma once
-
 #include "../../../AuraPlatform/Core/Result/AuraResults.h"
 
 
