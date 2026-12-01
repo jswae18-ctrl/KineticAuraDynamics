@@ -51,9 +51,6 @@
       <Name>AuraPlatform</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="AuraExecutorTests.h" />
-  </ItemGroup>
   <ItemDefinitionGroup />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
