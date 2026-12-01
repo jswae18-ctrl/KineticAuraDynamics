@@ -328,6 +328,7 @@
     <Content Include="Dockerfile" />
     <Content Include="GetterAuthority.txt" />
     <Content Include="Resources\Fonts\AuraMono.spritefont" />
+    <Content Include="Workflow.txt" />
     <None Include="Shaders\HudImagePixelShader.hlsl" />
     <Content Include="Textures\Earth\EarthDayMapping.jpg" />
     <Content Include="Textures\Space\Stars.jpg" />
@@ -350,7 +351,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Commands\" />
-    <Folder Include="Core\" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

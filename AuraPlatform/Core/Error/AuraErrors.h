@@ -1,4 +1,5 @@
 #pragma once
+#include <stdexcept>
 
 enum class AuraErrorCode
 {
@@ -13,7 +14,14 @@ enum class AuraErrorCode
 class AuraError final
 {
 public:
-    explicit AuraError(AuraErrorCode errorCode);
+    explicit AuraError(AuraErrorCode errorCode)
+        :errorCode(errorCode)
+    {
+        if (errorCode == AuraErrorCode::None)
+        {
+            throw std::invalid_argument("AuraError cannot be constructed with AuraErrorCode::None");
+        }
+    }
     
     
     [[nodiscard]] AuraErrorCode GetErrorCode() const noexcept
