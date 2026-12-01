@@ -3,7 +3,7 @@
 #include "../../Commands/AuraCommandContext.h"
 #include "../../Core/Result/AuraResults.h"
 
-namespace Aura::Commands::Execution
+namespace HandlerExecution
 {
     using AuraCommandHandler = std::function<AuraResult<void>(const AuraCommandContext&)>;
 }

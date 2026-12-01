@@ -311,6 +311,8 @@
       <AdditionalIncludeDirectories>$(ProjectDir)..\AuraDynamicsEngine\ThirdParty\DirectXTK-main\Inc</AdditionalIncludeDirectories>
       <LinkCompiled>true</LinkCompiled>
     </ClCompile>
+    <ClCompile Include="Commands\Execution\AuraCommandExecutor.cpp" />
+    <ClCompile Include="Commands\Execution\AuraCommandHandlerREG.cpp" />
     <ClCompile Include="Diagnostics\AuraDiagnostics.cpp" />
     <ClCompile Include="Diagnostics\Core\AuraDiagnosticEvent.cpp" />
     <ClCompile Include="Diagnostics\Sinks\AuraFileDiagnosticSink.cpp" />
@@ -400,7 +402,9 @@
     <ClInclude Include="Commands\AuraCommandDefinition.h" />
     <ClInclude Include="Commands\AuraCommandDispatcher.h" />
     <ClInclude Include="Commands\AuraCommandRegistry.h" />
+    <ClInclude Include="Commands\Execution\AuraCommandExecutor.h" />
     <ClInclude Include="Commands\Execution\AuraCommandHandler.h" />
+    <ClInclude Include="Commands\Execution\AuraCommandHandlerREG.h" />
     <ClInclude Include="Core\Error\AuraErrors.h" />
     <ClInclude Include="Core\Result\AuraResults.h" />
     <ClInclude Include="Diagnostics\AuraDiagnostics.h" />

@@ -40,6 +40,7 @@
     <ClCompile Include="AuraCommandDispatcherTests.cpp" />
     <ClCompile Include="AuraCommandRegistryTests.cpp" />
     <ClCompile Include="AuraDiagnostics.cpp" />
+    <ClCompile Include="AuraExecutorTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -49,6 +50,9 @@
       <Project>{1c027712-b3d8-4c46-ad82-c487fe383a41}</Project>
       <Name>AuraPlatform</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AuraExecutorTests.h" />
   </ItemGroup>
   <ItemDefinitionGroup />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
