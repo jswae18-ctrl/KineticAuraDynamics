@@ -1,0 +1,556 @@
+======================================================================
+AURADYNAMICS — GETTER AUTHORITY + OWNERSHIP QUICK REFERENCE
+======================================================================
+
+
+======================================================================
+LEVEL 1 — UNIVERSAL AURA FOUNDATION
+======================================================================
+
+AuraID
+    AUTHORITY:
+        Universal Aura identity primitive.
+
+    OWNS:
+        idValue
+
+    GETTER:
+        GetValue()
+
+    RETURNS:
+        std::string_view
+
+    MEANING:
+        "What is the actual identity value stored by this AuraID?"
+
+    USED BY:
+        AuraHasher
+        identity comparisons
+        registries
+        serialization
+        diagnostics
+        higher Aura systems when the actual identity value is required
+
+    IMPORTANT:
+        AuraID does NOT know what the identity represents.
+        The owning/containing Aura system gives the AuraID its meaning.
+
+
+----------------------------------------------------------------------
+
+AuraError
+    AUTHORITY:
+        Universal Aura failure object.
+
+    OWNS:
+        AuraErrorCode
+
+    GETTER:
+        GetErrorCode()
+
+    RETURNS:
+        AuraErrorCode
+
+    MEANING:
+        "What universal Aura failure category does this error represent?"
+
+    USED BY:
+        AuraResult
+        domain error systems
+        diagnostics later
+        command/runtime failure handling
+
+
+----------------------------------------------------------------------
+
+AuraResult<Result>
+    AUTHORITY:
+        Universal Aura operation-result contract.
+
+    OWNS:
+        Result
+            OR
+        AuraError
+
+    GETTER:
+        GetValue()
+
+    RETURNS:
+        const Result&
+
+    MEANING:
+        "The operation succeeded. Give me the successful value."
+
+
+    GETTER:
+        GetError()
+
+    RETURNS:
+        const AuraError&
+
+    MEANING:
+        "The operation failed. Give me the universal Aura error."
+
+
+    CHECK:
+        Succeeded()
+
+    RETURNS:
+        bool
+
+    MEANING:
+        "Does this result currently contain the successful Result type?"
+
+
+======================================================================
+LEVEL 2 — DOMAIN-SPECIFIC ERROR INFORMATION
+======================================================================
+
+UIError
+    AUTHORITY:
+        UI-specific failure information operating under Aura's
+        universal error system.
+
+    OWNS:
+        AuraError
+        UIErrors
+
+    GETTER:
+        GetAuraError()
+
+    RETURNS:
+        const AuraError&
+
+    MEANING:
+        "Give me the universal Aura failure underneath this UI failure."
+
+
+    GETTER:
+        GetUIError()
+
+    RETURNS:
+        UIErrors
+
+    MEANING:
+        "What exactly went wrong inside the UI domain?"
+
+    EXAMPLE FLOW:
+
+        Universal Aura error:
+            AuraErrorCode::DomainError
+
+        UI-specific detail:
+            UIErrors::InvalidDefinition
+
+
+======================================================================
+LEVEL 3 — SECURITY CAPABILITY IDENTITY
+======================================================================
+
+AuraCapability
+    AUTHORITY:
+        Represents ONE named Aura permission/capability.
+
+    OWNS:
+        AuraID
+
+    GETTER:
+        GetAuraCAPA_ID()
+
+    RETURNS:
+        const AuraID&
+
+    MEANING:
+        "Which exact Aura capability/permission is this?"
+
+    FUTURE MAIN USERS:
+        AuraCommandDefinition
+        AuraPermissionPolicy
+        authorization systems
+        extension/bridge capability systems
+
+    IMPORTANT:
+        AuraCapability does NOT decide authorization.
+
+        AuraCapability identifies the permission being discussed.
+
+        AuraPermissionPolicy will later decide whether a requester
+        is authorized for that capability.
+
+
+======================================================================
+LEVEL 4 — COMMAND DEFINITION
+======================================================================
+
+AuraCommandDefinition
+    AUTHORITY:
+        Durable description of ONE Aura command.
+
+    OWNS:
+        AuraID
+        AuraCapability
+
+
+    GETTER:
+        GetCommand_ID()
+
+    RETURNS:
+        const AuraID&
+
+    MEANING:
+        "Which Aura command is this?"
+
+    FUTURE MAIN USER:
+        AuraCommandRegistry
+
+
+    GETTER:
+        GetCommandCapability()
+
+    RETURNS:
+        const AuraCapability&
+
+    MEANING:
+        "Which capability is required to execute this command?"
+
+    FUTURE MAIN USERS:
+        AuraPermissionPolicy
+        AuraCommandDispatcher
+
+
+    IMPORTANT:
+
+        GetCommand_ID()
+            ↓
+        COMMAND IDENTITY
+
+
+        GetCommandCapability()
+            ↓
+        REQUIRED CAPABILITY OBJECT
+            ↓
+        GetAuraCAPA_ID()
+            ↓
+        CAPABILITY IDENTITY
+
+
+======================================================================
+LEVEL 5 — COMMAND EXECUTION CONTEXT
+======================================================================
+
+AuraCommandContext
+    AUTHORITY:
+        Runtime information about ONE command request/invocation.
+
+    OWNS:
+        AuraID of the requester
+
+
+    GETTER:
+        GetRequester_ID()
+
+    RETURNS:
+        const AuraID&
+
+    MEANING:
+        "Who or what requested this specific command invocation?"
+
+    FUTURE MAIN USERS:
+        AuraPermissionPolicy
+        AuraCommandDispatcher
+        diagnostics later
+
+
+    IMPORTANT:
+        This is NOT the command's AuraID.
+
+        This is NOT the capability's AuraID.
+
+        This identifies the REQUESTER for this invocation.
+
+
+======================================================================
+THE THREE COMMAND-SYSTEM IDS
+======================================================================
+
+COMMAND IDENTITY
+
+AuraCommandDefinition::GetCommand_ID()
+        ↓
+    WHICH COMMAND?
+
+
+CAPABILITY IDENTITY
+
+AuraCommandDefinition::GetCommandCapability()
+        ↓
+AuraCapability::GetAuraCAPA_ID()
+        ↓
+    WHICH PERMISSION?
+
+
+REQUESTER IDENTITY
+
+AuraCommandContext::GetRequester_ID()
+        ↓
+    WHO IS REQUESTING?
+
+
+======================================================================
+OWNERSHIP PATH
+======================================================================
+
+AuraCommandDefinition
+    OWNS:
+        command AuraID
+        required AuraCapability
+
+
+AuraCapability
+    OWNS:
+        capability AuraID
+
+
+AuraCommandContext
+    OWNS:
+        requester AuraID
+
+
+THEREFORE:
+
+    command AuraID
+        ≠
+    capability AuraID
+        ≠
+    requester AuraID
+
+
+ALL THREE USE:
+    AuraID
+
+BUT EACH OWNING TYPE GIVES THE ID A DIFFERENT MEANING.
+
+
+======================================================================
+FUTURE AUTHORIZATION FLOW
+======================================================================
+
+REQUESTER
+    ↓
+AuraCommandContext::GetRequester_ID()
+    ↓
+requester's AuraID
+
+
+REQUESTED COMMAND
+    ↓
+AuraCommandDefinition::GetCommand_ID()
+    ↓
+command's AuraID
+
+
+REQUIRED PERMISSION
+    ↓
+AuraCommandDefinition::GetCommandCapability()
+    ↓
+AuraCapability::GetAuraCAPA_ID()
+    ↓
+required capability's AuraID
+
+
+ALL THREE FLOW INTO THE COMMAND / SECURITY SYSTEM:
+
+    requester's AuraID
+            +
+    command's AuraID
+            +
+    required capability's AuraID
+            ↓
+    AuraCommandRegistry
+            ↓
+    AuraPermissionPolicy
+            ↓
+    AuraCommandDispatcher
+            ↓
+    authorized operation / AuraResult failure
+
+
+======================================================================
+GETTER CHAIN — WHAT AM I ACTUALLY ASKING?
+======================================================================
+
+AuraCommandDefinition::GetCommand_ID()
+    ↓
+"Give me the identity of THIS COMMAND."
+
+
+AuraCommandDefinition::GetCommandCapability()
+    ↓
+"Give me the capability object THIS COMMAND requires."
+
+
+AuraCapability::GetAuraCAPA_ID()
+    ↓
+"Give me the identity of THIS CAPABILITY."
+
+
+AuraCommandContext::GetRequester_ID()
+    ↓
+"Give me the identity of THIS REQUESTER."
+
+
+AuraID::GetValue()
+    ↓
+"Give me the actual stored identity value."
+
+
+======================================================================
+ERROR / RESULT GETTER CHAIN
+======================================================================
+
+AuraResult<Result>::Succeeded()
+    =
+"Did this operation produce its Result instead of an AuraError?"
+
+
+AuraResult<Result>::GetValue()
+    =
+"Give me the successful Result."
+
+
+AuraResult<Result>::GetError()
+    =
+"Give me the universal AuraError produced by the failed operation."
+
+
+AuraError::GetErrorCode()
+    =
+"Which universal Aura failure category occurred?"
+
+
+UIError::GetAuraError()
+    =
+"Give me the universal AuraError underneath this UI failure."
+
+
+UIError::GetUIError()
+    =
+"Which UI-specific failure occurred?"
+
+
+======================================================================
+MENTAL SHORTCUT
+======================================================================
+
+GetCommand_ID()
+    = "WHICH COMMAND?"
+
+
+GetCommandCapability()
+    = "WHICH CAPABILITY OBJECT DOES THE COMMAND REQUIRE?"
+
+
+GetAuraCAPA_ID()
+    = "WHICH EXACT PERMISSION?"
+
+
+GetRequester_ID()
+    = "WHO IS ASKING?"
+
+
+AuraID::GetValue()
+    = "WHAT IS THE ACTUAL IDENTITY VALUE?"
+
+
+AuraError::GetErrorCode()
+    = "WHAT UNIVERSAL FAILURE?"
+
+
+UIError::GetAuraError()
+    = "WHAT UNIVERSAL ERROR IS THIS UI FAILURE BUILT ON?"
+
+
+UIError::GetUIError()
+    = "WHAT UI-SPECIFIC FAILURE?"
+
+
+AuraResult::Succeeded()
+    = "DID THE OPERATION WORK?"
+
+
+AuraResult::GetValue()
+    = "WHAT SUCCESSFUL VALUE CAME BACK?"
+
+
+AuraResult::GetError()
+    = "WHAT FAILURE CAME BACK?"
+
+
+======================================================================
+COMMAND SYSTEM — FOUR QUESTIONS
+======================================================================
+
+WHO?
+    ↓
+AuraCommandContext::GetRequester_ID()
+
+
+WHAT COMMAND?
+    ↓
+AuraCommandDefinition::GetCommand_ID()
+
+
+WHAT PERMISSION DOES THAT COMMAND REQUIRE?
+    ↓
+AuraCommandDefinition::GetCommandCapability()
+
+
+WHICH EXACT CAPABILITY IS THAT?
+    ↓
+AuraCommandDefinition::GetCommandCapability()
+        ↓
+AuraCapability::GetAuraCAPA_ID()
+
+
+======================================================================
+CORE MENTAL MODEL
+======================================================================
+
+AuraID
+    = UNIVERSAL IDENTITY
+
+
+AuraCapability
+    = NAMED PERMISSION
+        ↓
+      identified by AuraID
+
+
+AuraCommandDefinition
+    = NAMED COMMAND + REQUIRED CAPABILITY
+        ↓
+      command identified by AuraID
+
+
+AuraCommandContext
+    = THIS SPECIFIC REQUEST
+        ↓
+      requester identified by AuraID
+
+
+AuraCommandRegistry
+    = COMMAND DIRECTORY
+        ↓
+      command AuraID → registered command
+
+
+AuraPermissionPolicy
+    = SECURITY DECISION
+        ↓
+      can requester use required capability?
+
+
+AuraCommandDispatcher
+    = CONTROLLED EXECUTION GATEWAY
+        ↓
+      resolve → authorize → execute → AuraResult

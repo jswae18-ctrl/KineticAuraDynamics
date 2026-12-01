@@ -322,9 +322,6 @@
     <ClInclude Include="UI\Window\PanelWindow.h" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="Resources\Resources.rc" />
-  </ItemGroup>
-  <ItemGroup>
     <Content Include="..\.gitignore" />
     <Content Include="app.py" />
     <Content Include="CheatEngine.lua" />
