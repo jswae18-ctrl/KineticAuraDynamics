@@ -311,6 +311,12 @@
     <ClInclude Include="UI\Panels\CameraSpeedPanel.h" />
     <ClInclude Include="UI\Panels\CPUMetrics\LiveMetrics.h" />
     <ClInclude Include="UI\Panels\CPUMetrics\SystemStatus.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\PanelDefinitions.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\UIActionDefinitions.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\UIBindingDefinitions.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\UIElementDefinitions.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\UIResourceReference.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\UIStyleDefinitions.h" />
     <ClInclude Include="UI\Rendering\HudImagePipeline.h" />
     <ClInclude Include="UI\Rendering\HudImageRenderer.h" />
     <ClInclude Include="UI\Textures\TextureCache.h" />
