@@ -1,7 +1,9 @@
 #pragma once
+#include <functional>
+#include "../../Commands/AuraCommandContext.h"
+#include "../../Core/Result/AuraResults.h"
 
-class AuraCommandHandler final
+namespace Aura::Commands::Execution
 {
-public:
-    
-};
+    using AuraCommandHandler = std::function<AuraResult<void>(const AuraCommandContext&)>;
+}
