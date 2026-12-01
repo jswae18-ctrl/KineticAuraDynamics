@@ -254,9 +254,6 @@
     <ClCompile Include="Mouse.cpp" />
     <None Include="Shaders\HudImageVertexShader.hlsl" />
     <ClCompile Include="UI\Colors\AuraColors.cpp" />
-    <ClCompile Include="UI\Core\UIErrors.cpp" />
-    <ClCompile Include="UI\Core\UIResults.cpp" />
-    <ClCompile Include="UI\Core\UITypes.cpp" />
     <ClCompile Include="UI\Editor\AuraEditor.cpp" />
     <ClCompile Include="UI\Editor\Configs\PanelEditorConfig.cpp" />
     <ClCompile Include="UI\Editor\EditorLauncher.cpp" />
