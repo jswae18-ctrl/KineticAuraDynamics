@@ -5,15 +5,7 @@
 #include "../Colors/AuraColors.h"
 #include "../Window/PanelText.h"
 #include "../Window/PanelWindow.h"
-
-// =========================================================================================
-// LAUNCHER ACTION TYPE
-// =========================================================================================
-enum class LauncherActionType
-{
-    None,
-    OpenEditorPage
-};
+#include "../Panels/PanelSystem/UIActionDefinitions.h"
 
 // =========================================================================================
 // LAUNCHER ENTRY LAYOUT
@@ -54,14 +46,6 @@ struct LauncherEntryStyle
     bool visible = true;
 };
 
-// =========================================================================================
-// LAUNCHER ENTRY ACTION
-// =========================================================================================
-struct LauncherEntryAction
-{
-    LauncherActionType type = LauncherActionType::None;
-    std::wstring targetId;
-};
 
 // =========================================================================================
 // EDITOR LAUNCHER ENTRY
@@ -74,5 +58,5 @@ struct EditorLauncherEntry
     LauncherEntryLayout layout;
     LauncherEntryStyle style;
 
-    std::vector<LauncherEntryAction> actions;
+    std::vector<UIActionDefinition> actions;
 };

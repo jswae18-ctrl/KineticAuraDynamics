@@ -10,30 +10,20 @@ namespace
     {
         if (device == nullptr)
         {
-            throw std::invalid_argument(
-                "TextureCache requires a valid Direct3D device."
-            );
+            throw std::invalid_argument("TextureCache requires a valid Direct3D device.");
         }
-
         return device;
     }
 
-    void ValidateAssetPath(
-        const std::wstring& assetPath
-    )
+    void ValidateAssetPath(const std::wstring& assetPath)
     {
         if (assetPath.empty())
         {
-            throw std::invalid_argument(
-                "TextureCache requires a non-empty asset path."
-            );
+            throw std::invalid_argument("TextureCache requires a non-empty asset path.");
         }
     }
 
-    void ThrowIfFailed(
-        HRESULT result,
-        const char* message
-    )
+    void ThrowIfFailed(HRESULT result, const char* message)
     {
         if (FAILED(result))
         {
@@ -54,9 +44,7 @@ TextureCache::TextureCache(ID3D11Device* device)
 // =========================================================================================
 // GETS OR LOADS A TEXTURE
 // =========================================================================================
-ID3D11ShaderResourceView* TextureCache::GetTexture(
-    const std::wstring& assetPath
-)
+ID3D11ShaderResourceView* TextureCache::GetTexture(const std::wstring& assetPath)
 {
     ValidateAssetPath(assetPath);
 
@@ -85,9 +73,7 @@ ID3D11ShaderResourceView* TextureCache::GetTexture(
 
     if (!textureResource || !resourceView)
     {
-        throw std::runtime_error(
-            "TextureCache received incomplete texture resources."
-        );
+        throw std::runtime_error("TextureCache received incomplete texture resources.");
     }
 
     // =====================================================================================
@@ -95,10 +81,7 @@ ID3D11ShaderResourceView* TextureCache::GetTexture(
     // =====================================================================================
     Microsoft::WRL::ComPtr<ID3D11Texture2D> texture2D;
 
-    ThrowIfFailed(
-        textureResource.As(&texture2D),
-        "TextureCache loaded a resource that is not a two-dimensional texture."
-    );
+    ThrowIfFailed(textureResource.As(&texture2D), "TextureCache loaded a resource that is not a two-dimensional texture.");
 
     D3D11_TEXTURE2D_DESC textureDescription = {};
     texture2D->GetDesc(&textureDescription);
@@ -106,9 +89,7 @@ ID3D11ShaderResourceView* TextureCache::GetTexture(
     if (textureDescription.Width == 0u ||
         textureDescription.Height == 0u)
     {
-        throw std::runtime_error(
-            "TextureCache loaded a texture with invalid dimensions."
-        );
+        throw std::runtime_error("TextureCache loaded a texture with invalid dimensions.");
     }
     
     // Store the view and its dimensions under one asset-path entry.
@@ -152,9 +133,7 @@ TextureDimensions TextureCache::GetTextureDimensions(
 
     if (existingTexture == textures.end())
     {
-        throw std::logic_error(
-            "TextureCache lost a texture after successful loading."
-        );
+        throw std::logic_error("TextureCache lost a texture after successful loading.");
     }
 
     return existingTexture->second.dimensions;

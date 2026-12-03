@@ -108,6 +108,7 @@ HUD::HUD(
         "Failed to create the HUD white texture shader-resource view."
     );
 
+    panelContext.Add(actionRegistry);
     try
     {
         CreateRegisteredPanels(device, panelContext);

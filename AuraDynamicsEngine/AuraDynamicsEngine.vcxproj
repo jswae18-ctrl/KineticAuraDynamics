@@ -257,7 +257,6 @@
     <ClCompile Include="UI\Editor\AuraEditor.cpp" />
     <ClCompile Include="UI\Editor\Configs\PanelEditorConfig.cpp" />
     <ClCompile Include="UI\Editor\EditorLauncher.cpp" />
-    <ClCompile Include="UI\Editor\LauncherActionExecutor.cpp" />
     <ClCompile Include="UI\HUD.cpp" />
     <ClCompile Include="UI\HudImageConfig.cpp" />
     <ClCompile Include="UI\Panels\BoarderSystem\PanelBorder.cpp" />
@@ -265,6 +264,9 @@
     <ClCompile Include="UI\Panels\CPUMetrics\LiveMetrics.cpp" />
     <ClCompile Include="UI\Panels\CPUMetrics\SystemStatus.cpp" />
     <ClCompile Include="UI\Panels\PanelSystem\PanelDefinitionValidator.cpp" />
+    <ClCompile Include="UI\Panels\PanelSystem\UIRegistries\UIActionRegistry.cpp" />
+    <ClCompile Include="UI\Panels\PanelSystem\UIRegistries\UIResourceRegistry.cpp" />
+    <ClCompile Include="UI\Panels\PanelSystem\UIRegistries\UIStyleRegistry.cpp" />
     <ClCompile Include="UI\Rendering\HudImagePipeline.cpp" />
     <ClCompile Include="UI\Rendering\HudImageRenderer.cpp" />
     <ClCompile Include="UI\Textures\TextureCache.cpp" />
@@ -303,7 +305,6 @@
     <ClInclude Include="UI\Editor\AuraEditor.h" />
     <ClInclude Include="UI\Editor\Configs\PanelEditorConfig.h" />
     <ClInclude Include="UI\Editor\EditorLauncher.h" />
-    <ClInclude Include="UI\Editor\LauncherActionExecutor.h" />
     <ClInclude Include="UI\Editor\LauncherEntry.h" />
     <ClInclude Include="UI\Editor\PanelWindowEditor.h" />
     <ClInclude Include="UI\HUD.h" />
@@ -317,6 +318,9 @@
     <ClInclude Include="UI\Panels\PanelSystem\UIActionDefinitions.h" />
     <ClInclude Include="UI\Panels\PanelSystem\UIBindingDefinitions.h" />
     <ClInclude Include="UI\Panels\PanelSystem\UIElementDefinitions.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\UIRegistries\UIActionRegistry.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\UIRegistries\UIResourceRegistry.h" />
+    <ClInclude Include="UI\Panels\PanelSystem\UIRegistries\UIStyleRegistry.h" />
     <ClInclude Include="UI\Panels\PanelSystem\UIResourceReference.h" />
     <ClInclude Include="UI\Panels\PanelSystem\UIStyleDefinitions.h" />
     <ClInclude Include="UI\Rendering\HudImagePipeline.h" />

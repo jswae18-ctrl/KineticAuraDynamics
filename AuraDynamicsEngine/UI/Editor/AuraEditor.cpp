@@ -12,36 +12,17 @@ namespace
         PanelWindowStyle style;
 
         style.scaleMode = PanelScaleMode::Uniform;
-
         style.referenceScreenWidth = 1280;
         style.referenceScreenHeight = 720;
-
         style.minimumScale = 0.65f;
         style.maximumScale = 2.5f;
 
-        style.placement.anchorOffset =
-        {
-            0.0f,
-            50.0f
-        };
+        style.placement.anchorOffset = { 0.0f, 50.0f };
 
-        style.title.rectangle =
-        {
-            10.0f,
-            17.0f,
-            50.0f,
-            20.0f
-        };
-
+        style.title.rectangle = { 10.0f, 17.0f, 50.0f, 20.0f };
         style.title.textColor = AuraColors::BlueSoft;
         style.title.textScale = 0.80f;
-
-        style.title.textOffset =
-        {
-            0.0f,
-            0.0f
-        };
-
+        style.title.textOffset = { 0.0f, 0.0f };
         style.title.centerHorizontally = true;
         style.title.centerVertically = true;
         style.title.visible = true;
@@ -62,9 +43,7 @@ namespace
     {
         HudImageConfig config;
 
-        config.assetPath =
-            L"UI\\Panels\\CameraSpeedPanelImage\\SmallPanel.png";
-
+        config.assetPath = L"UI\\Panels\\CameraSpeedPanelImage\\SmallPanel.png";
         config.tintColor = AuraColors::BlueDark;
         config.followsWindowRectangle = true;
 
@@ -100,10 +79,7 @@ AuraEditor::AuraEditor(HudPanelContext&)
         },
         CreateEditorPanelStyle()
     ),
-    imageConfigs
-    {
-        CreateEditorBackgroundConfig()
-    }
+    imageConfigs{ CreateEditorBackgroundConfig() }
 {
     window.Show();
 }
@@ -115,46 +91,30 @@ void AuraEditor::Update(float) noexcept
 {
 }
 
-void AuraEditor::UpdateLayout(
-    unsigned int screenWidth,
-    unsigned int screenHeight
-)
+void AuraEditor::UpdateLayout(unsigned int screenWidth, unsigned int screenHeight)
 {
-    window.UpdateLayout(
-        screenWidth,
-        screenHeight
-    );
+    window.UpdateLayout(screenWidth, screenHeight);
 }
 
 // =========================================================================================
 // AURA EDITOR INPUT
 // =========================================================================================
-bool AuraEditor::HandleMouseEvent(
-    const Mouse::Event& event
-) noexcept
+bool AuraEditor::HandleMouseEvent(const Mouse::Event& event) noexcept
 {
     if (!window.IsVisible())
     {
         return false;
     }
 
-    const bool windowHandledEvent =
-        window.HandleMouseEvent(event);
+    const bool windowHandledEvent = window.HandleMouseEvent(event);
 
     if (event.GetType() != Mouse::Event::Type::LPress)
     {
         return windowHandledEvent;
     }
 
-    const float mouseX =
-        static_cast<float>(
-            event.GetPosX()
-        );
-
-    const float mouseY =
-        static_cast<float>(
-            event.GetPosY()
-        );
+    const float mouseX = static_cast<float>(event.GetPosX());
+    const float mouseY = static_cast<float>(event.GetPosY());
 
     if (!window.ContainsPoint(mouseX, mouseY))
     {
@@ -166,9 +126,7 @@ bool AuraEditor::HandleMouseEvent(
     return true;
 }
 
-bool AuraEditor::WantsMouseCapture(
-    const Mouse& mouse
-) const noexcept
+bool AuraEditor::WantsMouseCapture(const Mouse& mouse) const noexcept
 {
     return window.WantsMouseCapture(mouse);
 }
@@ -198,8 +156,7 @@ bool AuraEditor::IsVisible() const noexcept
 
 bool AuraEditor::Show() noexcept
 {
-    const bool wasHidden =
-        !window.IsVisible();
+    const bool wasHidden = !window.IsVisible();
 
     window.Show();
 
@@ -219,9 +176,7 @@ const PanelRectangle& AuraEditor::GetPanelWinRectangle() const noexcept
     return window.GetWindowRectangle();
 }
 
-PanelRectangle AuraEditor::GetImageRectState(
-    const HudImageConfig& config
-) const noexcept
+PanelRectangle AuraEditor::GetImageRectState(const HudImageConfig& config) const noexcept
 {
     if (!window.IsVisible())
     {
@@ -260,9 +215,7 @@ PanelRectangle AuraEditor::GetImageRectState(
         return window.GetWindowRectangle();
     }
 
-    return window.LocalToScreenRectangle(
-        config.localRectangle
-    );
+    return window.LocalToScreenRectangle(config.localRectangle);
 }
 
 // =========================================================================================
@@ -274,23 +227,14 @@ void AuraEditor::Draw(
     ID3D11ShaderResourceView* whiteTexture,
     unsigned int,
     unsigned int,
-    TextureCache& textureCache
-)
+    TextureCache& textureCache)
 {
-    if (spriteBatch == nullptr ||
-        spriteFont == nullptr ||
-        whiteTexture == nullptr ||
-        !window.IsVisible())
+    if (spriteBatch == nullptr || spriteFont == nullptr || whiteTexture == nullptr || !window.IsVisible())
     {
         return;
     }
 
-    window.Draw(
-        spriteBatch,
-        spriteFont,
-        whiteTexture,
-        textureCache
-    );
+    window.Draw(spriteBatch, spriteFont, whiteTexture, textureCache);
 }
 
 // =========================================================================================

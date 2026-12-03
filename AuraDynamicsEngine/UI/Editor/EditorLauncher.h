@@ -10,9 +10,10 @@
 #include "../HudImageConfig.h"
 #include "../Window/PanelText.h"
 #include "../Window/PanelWindow.h"
-#include "LauncherActionExecutor.h"
 #include "LauncherEntry.h"
+#include "PanelWindowEditor.h"
 
+class UIActionRegistry;
 class HudPanelContext;
 class TextureCache;
 
@@ -38,7 +39,6 @@ public:
     bool WantsMouseCapture(const Mouse& mouse) const noexcept;
 
     bool ConsumeCloseRequest() noexcept;
-    bool ConsumeEditorPageRequest(std::wstring& pageId);
 
     bool IsVisible() const noexcept;
     bool Show() noexcept;
@@ -50,9 +50,7 @@ public:
         return imageConfigs;
     }
 
-    PanelRectangle GetImageRectState(
-        const HudImageConfig& config
-    ) const noexcept;
+    PanelRectangle GetImageRectState(const HudImageConfig& config) const noexcept;
 
     void Draw(
         DirectX::SpriteBatch* spriteBatch,
@@ -65,15 +63,13 @@ public:
 
 private:
     PanelWindow window;
+    PanelWindowEditor panelWindowEditor;
 
     std::vector<EditorLauncherEntry> launcherEntries;
     std::vector<std::unique_ptr<PanelText>> launcherEntryTexts;
     std::vector<HudImageConfig> imageConfigs;
 
-    LauncherActionExecutor actionExecutor;
+    UIActionRegistry& actionRegistry;
 
     bool closeRequested = false;
-    bool editorPageRequested = false;
-
-    std::wstring requestedEditorPageId;
 };

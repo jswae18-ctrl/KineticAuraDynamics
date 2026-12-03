@@ -3,6 +3,7 @@
 #include <utility>
 #include "../HUD.h"
 #include "../Textures/TextureCache.h"
+#include "../../../AuraDynamicsEngine/UI/Core/UIErrors.h"
 
 namespace
 {
@@ -19,29 +20,11 @@ namespace
         style.minimumScale = 0.65f;
         style.maximumScale = 2.5f;
 
-        style.placement.anchorOffset =
-        {
-            0.0f,
-            100.0f
-        };
-
-        style.title.rectangle =
-        {
-            10.0f,
-            17.0f,
-            300.0f,
-            50.0f
-        };
-
+        style.placement.anchorOffset = { 0.0f, 100.0f };
+        style.title.rectangle = { 10.0f, 17.0f, 300.0f, 50.0f };
         style.title.textColor = AuraColors::BlueSoft;
         style.title.textScale = 1.0f;
-
-        style.title.textOffset =
-        {
-            90.0f,
-            30.0f
-        };
-
+        style.title.textOffset = { 90.0f, 30.0f };
         style.title.centerHorizontally = true;
         style.title.centerVertically = true;
         style.title.visible = true;
@@ -67,9 +50,7 @@ namespace
     {
         HudImageConfig config;
 
-        config.assetPath =
-            L"UI\\Panels\\CameraSpeedPanelImage\\SmallPanel.png";
-
+        config.assetPath = L"UI\\Panels\\CameraSpeedPanelImage\\SmallPanel.png";
         config.tintColor = AuraColors::BlueDark;
         config.followsWindowRectangle = true;
 
@@ -89,37 +70,20 @@ namespace
 
         entry.id = L"create-entry";
         entry.name = L"+ CREATE";
-
-        entry.layout.rectangle =
-        {
-            30.0f,
-            110.0f,
-            140.0f,
-            36.0f
-        };
+        entry.layout.rectangle = { 30.0f, 110.0f, 140.0f, 36.0f };
 
         entry.style.textColor = AuraColors::Cyan;
         entry.style.textScale = 0.9f;
+        entry.style.textOffset = { 8.0f, 0.0f };
+        entry.style.horizontalAlignment = PanelTextHorizontalAlignment::Left;
+        entry.style.verticalAlignment = PanelTextVerticalAlignment::Center;
 
-        entry.style.textOffset =
-        {
-            8.0f,
-            0.0f
-        };
+        UIActionDefinition action;
+        action.type = UIActionType::ChangePage;
+        action.targetID = AuraID("panel-window-editor");
+        action.actionID = AuraID("ui-change-page");
 
-        entry.style.horizontalAlignment =
-            PanelTextHorizontalAlignment::Left;
-
-        entry.style.verticalAlignment =
-            PanelTextVerticalAlignment::Center;
-
-        LauncherEntryAction action;
-        action.type = LauncherActionType::OpenEditorPage;
-        action.targetId = L"panel-window-editor";
-
-        entry.actions.push_back(
-            std::move(action)
-        );
+        entry.actions.push_back(std::move(action));
 
         return entry;
     }
@@ -127,9 +91,7 @@ namespace
     // =====================================================================================
     // ENTRY TEXT
     // =====================================================================================
-    std::unique_ptr<PanelText> CreateLauncherEntryText(
-        const EditorLauncherEntry& entry
-    )
+    std::unique_ptr<PanelText> CreateLauncherEntryText(const EditorLauncherEntry& entry)
     {
         PanelTextStyle textStyle;
 
@@ -142,12 +104,7 @@ namespace
         textStyle.fitToHeight = entry.style.fitToHeight;
         textStyle.visible = entry.style.visible;
 
-        auto entryText =
-            std::make_unique<PanelText>(
-                entry.layout.rectangle,
-                textStyle
-            );
-
+        auto entryText = std::make_unique<PanelText>(entry.layout.rectangle, textStyle);
         entryText->SetText(entry.name);
 
         return entryText;
@@ -157,7 +114,7 @@ namespace
 // =========================================================================================
 // EDITOR LAUNCHER CONSTRUCTION
 // =========================================================================================
-EditorLauncher::EditorLauncher(HudPanelContext&)
+EditorLauncher::EditorLauncher(HudPanelContext& context)
     :
     window(
         L"AURA EDITOR",
@@ -178,26 +135,41 @@ EditorLauncher::EditorLauncher(HudPanelContext&)
         },
         CreateLauncherPanelStyle()
     ),
-    imageConfigs
-    {
-        CreateLauncherBackgroundConfig()
-    }
+    imageConfigs{ CreateLauncherBackgroundConfig() },
+    actionRegistry(context.Require<UIActionRegistry>())
 {
+    UIResult<void> registrationResult = actionRegistry.RegisterAction(
+        AuraID("ui-change-page"),
+        [this](const UIActionDefinition& action) -> UIResult<void>
+        {
+            if (action.type != UIActionType::ChangePage || action.targetID.IsEmpty())
+            {
+                return UIResult<void>(UIError(UIErrors::InvalidDefinition).GetAuraError());
+            }
+
+            if (action.targetID != AuraID("panel-window-editor"))
+            {
+                return UIResult<void>(UIError(UIErrors::NotFound).GetAuraError());
+            }
+
+            panelWindowEditor.Open();
+            return {};
+        }
+    );
+
+    if (!registrationResult.Succeeded())
+    {
+        throw std::logic_error("EditorLauncher failed to register the UI change-page action.");
+    }
+
     window.Hide();
 
-    launcherEntries.push_back(
-        CreatePanelWindowEntry()
-    );
-
-    launcherEntryTexts.reserve(
-        launcherEntries.size()
-    );
+    launcherEntries.push_back(CreatePanelWindowEntry());
+    launcherEntryTexts.reserve(launcherEntries.size());
 
     for (const EditorLauncherEntry& entry : launcherEntries)
     {
-        launcherEntryTexts.push_back(
-            CreateLauncherEntryText(entry)
-        );
+        launcherEntryTexts.push_back(CreateLauncherEntryText(entry));
     }
 }
 
@@ -208,21 +180,11 @@ void EditorLauncher::Update(float) noexcept
 {
 }
 
-void EditorLauncher::UpdateLayout(
-    unsigned int screenWidth,
-    unsigned int screenHeight
-)
+void EditorLauncher::UpdateLayout(unsigned int screenWidth, unsigned int screenHeight)
 {
-    window.UpdateLayout(
-        screenWidth,
-        screenHeight
-    );
+    window.UpdateLayout(screenWidth, screenHeight);
 
-    const std::size_t entryCount =
-        (std::min)(
-            launcherEntries.size(),
-            launcherEntryTexts.size()
-        );
+    const std::size_t entryCount = (std::min)(launcherEntries.size(), launcherEntryTexts.size());
 
     for (std::size_t index = 0u; index < entryCount; ++index)
     {
@@ -231,95 +193,64 @@ void EditorLauncher::UpdateLayout(
             continue;
         }
 
-        const PanelRectangle screenRectangle =
-            window.LocalToScreenRectangle(
-                launcherEntries[index].layout.rectangle
-            );
-
-        launcherEntryTexts[index]->SetScreenRectangle(
-            screenRectangle
-        );
+        const PanelRectangle screenRectangle = window.LocalToScreenRectangle(launcherEntries[index].layout.rectangle);
+        launcherEntryTexts[index]->SetScreenRectangle(screenRectangle);
     }
 }
 
 // =========================================================================================
 // EDITOR LAUNCHER INPUT
 // =========================================================================================
-bool EditorLauncher::HandleMouseEvent(
-    const Mouse::Event& event
-) noexcept
+bool EditorLauncher::HandleMouseEvent(const Mouse::Event& event) noexcept
 {
     if (!window.IsVisible())
     {
         return false;
     }
 
-    const PanelWindowState previousState =
-        window.GetState();
+    const PanelWindowState previousState = window.GetState();
+    const bool windowHandledEvent = window.HandleMouseEvent(event);
 
-    const bool windowHandledEvent =
-        window.HandleMouseEvent(event);
-
-    if (previousState != PanelWindowState::Hidden &&
-        window.GetState() == PanelWindowState::Hidden)
+    if (previousState != PanelWindowState::Hidden && window.GetState() == PanelWindowState::Hidden)
     {
         closeRequested = true;
         return true;
     }
 
-    if (event.GetType() != Mouse::Event::Type::LPress ||
-        !window.IsVisible() ||
-        window.IsMinimized())
+    if (event.GetType() != Mouse::Event::Type::LPress || !window.IsVisible() || window.IsMinimized())
+    {
+        return windowHandledEvent;
+    }
+    
+    if (panelWindowEditor.IsActive())
     {
         return windowHandledEvent;
     }
 
-    const float mouseX =
-        static_cast<float>(
-            event.GetPosX()
-        );
-
-    const float mouseY =
-        static_cast<float>(
-            event.GetPosY()
-        );
+    const float mouseX = static_cast<float>(event.GetPosX());
+    const float mouseY = static_cast<float>(event.GetPosY());
 
     for (const EditorLauncherEntry& entry : launcherEntries)
     {
-        const PanelRectangle screenRectangle =
-            window.LocalToScreenRectangle(
-                entry.layout.rectangle
-            );
+        const PanelRectangle screenRectangle = window.LocalToScreenRectangle(entry.layout.rectangle);
 
         if (!screenRectangle.Contains(mouseX, mouseY))
         {
             continue;
         }
 
-        for (const LauncherEntryAction& action : entry.actions)
+        for (const UIActionDefinition& action : entry.actions)
         {
             try
             {
-                LauncherActionResult result =
-                    actionExecutor.Execute(action);
-
-                if (!result.openEditorPageRequested)
+                const UIResult<void> result = actionRegistry.ExecuteAction(action);
+                if (!result.Succeeded())
                 {
-                    continue;
+                    return true;
                 }
-
-                requestedEditorPageId =
-                    std::move(
-                        result.requestedEditorPageId
-                    );
-
-                editorPageRequested = true;
             }
             catch (...)
             {
-                requestedEditorPageId.clear();
-                editorPageRequested = false;
-
                 return true;
             }
         }
@@ -330,9 +261,7 @@ bool EditorLauncher::HandleMouseEvent(
     return windowHandledEvent;
 }
 
-bool EditorLauncher::WantsMouseCapture(
-    const Mouse& mouse
-) const noexcept
+bool EditorLauncher::WantsMouseCapture(const Mouse& mouse) const noexcept
 {
     return window.WantsMouseCapture(mouse);
 }
@@ -348,24 +277,6 @@ bool EditorLauncher::ConsumeCloseRequest() noexcept
     }
 
     closeRequested = false;
-
-    return true;
-}
-
-bool EditorLauncher::ConsumeEditorPageRequest(
-    std::wstring& pageId
-)
-{
-    if (!editorPageRequested)
-    {
-        return false;
-    }
-
-    pageId = std::move(requestedEditorPageId);
-
-    requestedEditorPageId.clear();
-    editorPageRequested = false;
-
     return true;
 }
 
@@ -379,8 +290,7 @@ bool EditorLauncher::IsVisible() const noexcept
 
 bool EditorLauncher::Show() noexcept
 {
-    const bool wasHidden =
-        !window.IsVisible();
+    const bool wasHidden = !window.IsVisible();
 
     window.Show();
 
@@ -395,9 +305,7 @@ const PanelRectangle& EditorLauncher::GetPanelWinRectangle() const noexcept
     return window.GetWindowRectangle();
 }
 
-PanelRectangle EditorLauncher::GetImageRectState(
-    const HudImageConfig& config
-) const noexcept
+PanelRectangle EditorLauncher::GetImageRectState(const HudImageConfig& config) const noexcept
 {
     if (!window.IsVisible())
     {
@@ -436,9 +344,7 @@ PanelRectangle EditorLauncher::GetImageRectState(
         return window.GetWindowRectangle();
     }
 
-    return window.LocalToScreenRectangle(
-        config.localRectangle
-    );
+    return window.LocalToScreenRectangle(config.localRectangle);
 }
 
 // =========================================================================================
@@ -450,26 +356,31 @@ void EditorLauncher::Draw(
     ID3D11ShaderResourceView* whiteTexture,
     unsigned int,
     unsigned int,
-    TextureCache& textureCache
-)
+    TextureCache& textureCache)
 {
-    if (spriteBatch == nullptr ||
-        spriteFont == nullptr ||
-        whiteTexture == nullptr ||
-        !window.IsVisible())
+    if (spriteBatch == nullptr || spriteFont == nullptr || whiteTexture == nullptr || !window.IsVisible())
     {
         return;
     }
 
-    window.Draw(
-        spriteBatch,
-        spriteFont,
-        whiteTexture,
-        textureCache
-    );
+    window.Draw(spriteBatch, spriteFont, whiteTexture, textureCache);
 
     if (window.IsMinimized())
     {
+        return;
+    }
+    
+    if (panelWindowEditor.IsActive())
+    {
+        const PanelRectangle contentRectangle = window.GetContentRectangle();
+
+        spriteFont->DrawString(
+            spriteBatch,
+            L"PANEL WINDOW EDITOR",
+            DirectX::XMFLOAT2(contentRectangle.x + 20.0f, contentRectangle.y + 20.0f),
+            DirectX::XMLoadFloat4(&AuraColors::Cyan)
+        );
+
         return;
     }
 
@@ -477,10 +388,7 @@ void EditorLauncher::Draw(
     {
         if (entryText)
         {
-            entryText->Draw(
-                spriteBatch,
-                spriteFont
-            );
+            entryText->Draw(spriteBatch, spriteFont);
         }
     }
 }

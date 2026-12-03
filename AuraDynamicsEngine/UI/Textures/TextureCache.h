@@ -28,13 +28,9 @@ public:
     TextureCache(TextureCache&&) = delete;
     TextureCache& operator=(TextureCache&&) = delete;
 
-    ID3D11ShaderResourceView* GetTexture(
-        const std::wstring& assetPath
-    );
+    ID3D11ShaderResourceView* GetTexture(const std::wstring& assetPath);
 
-    TextureDimensions GetTextureDimensions(
-        const std::wstring& assetPath
-    );
+    TextureDimensions GetTextureDimensions(const std::wstring& assetPath);
 
     void Clear() noexcept;
 

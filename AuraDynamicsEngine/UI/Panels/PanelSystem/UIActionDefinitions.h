@@ -1,7 +1,6 @@
 #pragma once
 #include "../../../../AuraPlatform/AuraIDS/CoreIDS/AuraID.h"
 
-
 enum class UIActionType
 {
     None,

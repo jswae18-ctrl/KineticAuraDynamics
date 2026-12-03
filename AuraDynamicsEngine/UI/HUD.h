@@ -20,6 +20,8 @@
 #include "Rendering/HudImagePipeline.h"
 #include "Rendering/HudImageRenderer.h"
 #include "Textures/TextureCache.h"
+#include "Panels/PanelSystem/UIRegistries/UIActionRegistry.h"
+
 
 // =========================================================================================
 // HUD PANEL CONSTRUCTION CONTEXT
@@ -34,18 +36,13 @@ public:
     HudPanelContext(HudPanelContext&&) = delete;
     HudPanelContext& operator=(HudPanelContext&&) = delete;
 
-    template<typename DependencyType>
-    void Add(DependencyType& dependency)
+    template<typename DependencyType> void Add(DependencyType& dependency)
     {
-        static_assert(
-            !std::is_const_v<DependencyType>,
-            "HudPanelContext cannot register const dependencies."
-        );
+        static_assert(!std::is_const_v<DependencyType>, "HudPanelContext cannot register const dependencies.");
 
         using StoredType = std::remove_cv_t<DependencyType>;
 
-        const std::type_index dependencyType =
-            std::type_index(typeid(StoredType));
+        const std::type_index dependencyType = std::type_index(typeid(StoredType));
 
         const bool inserted =
             dependencies.emplace(
@@ -57,24 +54,18 @@ public:
 
         if (!inserted)
         {
-            throw std::logic_error(
-                "HudPanelContext attempted to register the same dependency type more than once."
-            );
+            throw std::logic_error("HudPanelContext attempted to register the same dependency type more than once.");
         }
     }
 
-    template<typename DependencyType>
-    bool Contains() const noexcept
+    template<typename DependencyType> bool Contains() const noexcept
     {
         using StoredType = std::remove_cv_t<DependencyType>;
 
-        return dependencies.find(
-            std::type_index(typeid(StoredType))
-        ) != dependencies.end();
+        return dependencies.find(std::type_index(typeid(StoredType))) != dependencies.end();
     }
 
-    template<typename DependencyType>
-    DependencyType* Find() const noexcept
+    template<typename DependencyType> DependencyType* Find() const noexcept
     {
         using StoredType = std::remove_cv_t<DependencyType>;
 
@@ -531,6 +522,7 @@ private:
 
     TextureCache textureCache;
     HudImagePipeline imagePipeline;
+    UIActionRegistry actionRegistry;
 
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> whiteTexture;
 
